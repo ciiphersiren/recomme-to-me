@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recomme To Me - Research Mode</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <nav class="top-nav" id="top-nav"></nav>
+
+  <main>
+    <div class="hero">
+      <h1>Research Mode 🔬</h1>
+      <p>The nerdy version: browse a real MovieLens viewer's rating
+        history and see what every algorithm would have recommended for
+        them specifically - this is what the evaluation numbers on the
+        Compare page are actually measured against.</p>
+    </div>
+
+    <div class="card">
+      <span class="tape left"></span>
+      <h2>Who's watching?</h2>
+      <div class="pill-select">
+        <select id="user-select"><option>Loading viewers...</option></select>
+        <span class="badge" id="rating-count-badge"></span>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h2>Taste profile 💭</h2>
+        <div id="top-genres" class="grid" style="grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));"></div>
+      </div>
+      <div class="card">
+        <h2>Rating history 📜</h2>
+        <div id="history-list" style="max-height:280px; overflow-y:auto;"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>What each algorithm would recommend for them</h2>
+      <div id="compare-table-wrap"></div>
+    </div>
+  </main>
+
+  <script src="js/common.js"></script>
+  <script>
+    renderNav("research");
+
+    function starString(rating) {
+      const full = Math.round(rating);
+      return "⭐".repeat(full) + `  ${rating.toFixed(1)}`;
+    }
+
+    async function loadUsers() {
+      const users = await apiGet("/users");
+      const select = document.getElementById("user-select");
+      select.innerHTML = users
+        .map(u => `<option value="${u.userId}">Viewer #${u.userId} (${u.rating_count} ratings)</option>`)
+        .join("");
+      select.addEventListener("change", () => {
+        loadProfile(select.value);
+        loadCompareTable(select.value);
+      });
+      if (users.length) {
+        loadProfile(select.value);
+        loadCompareTable(select.value);
+      }
+    }
+
+    async function loadProfile(userId) {
+      const historyEl = document.getElementById("history-list");
+      const genresEl = document.getElementById("top-genres");
+      historyEl.innerHTML = "";
+      historyEl.appendChild(loadingBlock("Digging through the rating history..."));
+      genresEl.innerHTML = "";
+
+      const profile = await apiGet(`/users/${userId}/profile`);
+      document.getElementById("rating-count-badge").textContent = `${profile.rating_count} ratings logged`;
+
+      historyEl.innerHTML = "";
+      if (!profile.history.length) {
+        historyEl.appendChild(emptyState("🌱", "No ratings yet", "This viewer is brand new - a great cold-start test case!"));
+      } else {
+        profile.history.slice(0, 25).forEach(item => {
+          const row = document.createElement("div");
+          row.className = "rating-row";
+          row.innerHTML = `<span>${item.title}</span><span class="stars">${starString(item.rating)}</span>`;
+          historyEl.appendChild(row);
+        });
+      }
+
+      genresEl.innerHTML = "";
+      if (!profile.top_genres.length) {
+        genresEl.appendChild(emptyState("🎲", "No favorite genre yet", ""));
+      } else {
+        profile.top_genres.forEach(g => {
+          const chip = document.createElement("span");
+          chip.className = "genre-chip";
+          chip.textContent = `${g.genre} · ${g.weight}`;
+          genresEl.appendChild(chip);
+        });
+      }
+    }
+
+    async function loadCompareTable(userId) {
+      const wrap = document.getElementById("compare-table-wrap");
+      wrap.innerHTML = "";
+      wrap.appendChild(loadingBlock("Asking every algorithm at once..."));
+
+      const data = await apiGet(`/compare/${userId}?n=5`);
+      const algoNames = Object.keys(data.algorithms);
+
+      const table = document.createElement("table");
+      table.className = "compare-table";
+      const head = `<tr>${algoNames.map(name => `<th>${data.algorithms[name].display_name}</th>`).join("")}</tr>`;
+
+      const maxRows = Math.max(...algoNames.map(n => data.algorithms[n].recommendations.length), 0);
+      let bodyRows = "";
+      for (let i = 0; i < maxRows; i++) {
+        bodyRows += "<tr>" + algoNames.map(name => {
+          const rec = data.algorithms[name].recommendations[i];
+          return `<td>${rec ? rec.title : "-"}</td>`;
+        }).join("") + "</tr>";
+      }
+      table.innerHTML = head + bodyRows;
+      wrap.innerHTML = "";
+      wrap.appendChild(table);
+    }
+
+    loadUsers();
+  </script>
+</body>
+</html>

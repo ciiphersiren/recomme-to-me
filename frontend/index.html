@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recomme To Me - Pick a Movie</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <nav class="top-nav" id="top-nav"></nav>
+
+  <main>
+    <div class="hero">
+      <div class="hero-mascot" id="hero-mascot"></div>
+      <h1>Tell us a movie you love 💌</h1>
+      <p>Type one in, and watch five completely different algorithms argue
+        about what you should watch next.</p>
+    </div>
+
+    <div class="card" style="max-width:560px; margin-left:auto; margin-right:auto; text-align:center;">
+      <span class="tape left" style="background:var(--teal);"></span>
+      <span class="tape right"></span>
+      <div class="search-wrap">
+        <input type="text" id="movie-input" placeholder="Start typing a movie... (try 'Toy Story')" style="width:100%;" autocomplete="off" />
+        <div class="search-results" id="movie-results" hidden></div>
+      </div>
+      <div class="quick-picks" id="quick-picks"></div>
+    </div>
+
+    <div id="results-area"></div>
+  </main>
+
+  <script src="js/common.js"></script>
+  <script>
+    renderNav("home");
+    document.getElementById("hero-mascot").innerHTML = mascotSVG(84);
+
+    let algorithms = [];
+
+    async function loadQuickPicks() {
+      const picks = await apiGet("/movies/popular?limit=6");
+      const wrap = document.getElementById("quick-picks");
+      wrap.innerHTML = picks.map(m =>
+        `<span class="quick-pick-chip" data-id="${m.movieId}">${m.title.replace(/,\sThe$/, "")}</span>`
+      ).join("");
+      wrap.querySelectorAll(".quick-pick-chip").forEach((chip, i) => {
+        chip.addEventListener("click", () => selectMovie(picks[i]));
+      });
+    }
+
+    function selectMovie(movie) {
+      saveSeedMovie(movie);
+      renderResultsArea(movie);
+    }
+
+    async function renderResultsArea(movie) {
+      const area = document.getElementById("results-area");
+      area.innerHTML = "";
+
+      const banner = document.createElement("div");
+      banner.className = "card seed-movie-banner";
+      banner.innerHTML = `
+        <div class="seed-thumb" style="background:${genreColor(movie.genres)}">${genreIcon(movie.genres)}</div>
+        <div style="flex:1;">
+          <div style="font-family:'Shantell Sans'; font-weight:700; font-size:1.15rem;">Because you love ${movie.title}...</div>
+          <div style="color:var(--ink-soft); font-weight:700; font-size:0.85rem;">${(movie.genres||[]).join(" · ")}${movie.year ? " · " + movie.year : ""}</div>
+        </div>
+        <button class="ghost" id="start-over-btn" style="font-size:0.8rem;">✕ Start over</button>
+      `;
+      area.appendChild(banner);
+      document.getElementById("start-over-btn").addEventListener("click", () => {
+        clearSeedMovie();
+        area.innerHTML = "";
+      });
+
+      const shelvesWrap = document.createElement("div");
+      shelvesWrap.appendChild(loadingBlock("Asking every algorithm what it thinks..."));
+      area.appendChild(shelvesWrap);
+
+      // ask for extra so there's still a full shelf after filtering out
+      // anything already marked viewed
+      const data = await apiGet(`/similar-all/${movie.movieId}?n=20`);
+      shelvesWrap.innerHTML = "";
+
+      if (!algorithms.length) algorithms = await apiGet("/algorithms");
+
+      algorithms.forEach(algo => {
+        const entry = data.algorithms[algo.name];
+        if (!entry) return;
+
+        const shelf = document.createElement("div");
+        shelf.className = "shelf";
+        const header = document.createElement("div");
+        header.className = "shelf-header";
+        header.innerHTML = `<h3>${algo.display_name}</h3>`;
+        shelf.appendChild(header);
+
+        if (algo.name === "popularity") {
+          const note = document.createElement("p");
+          note.className = "section-note";
+          note.style.margin = "0 0 0.7rem";
+          note.style.textAlign = "left";
+          note.textContent = "🤷 This one ignores your taste on purpose - same shortlist for almost everyone, minus whatever they've already watched. That's what makes it a fair baseline for the other four to beat.";
+          shelf.appendChild(note);
+        }
+
+        // Already fetched up to 20 per algorithm. `pool` holds whatever
+        // hasn't been shown on screen yet, so both "show more" and marking
+        // a card "seen it" can pull from it directly - no re-fetching or
+        // re-rendering the whole shelf (let alone the whole page) just to
+        // add or remove one card.
+        const unviewed = entry.recommendations.filter(rec => !isViewed(rec.movieId));
+        const pool = unviewed.slice(8);
+
+        const row = document.createElement("div");
+        row.className = "shelf-row";
+        shelf.appendChild(row);
+
+        const showMoreBtn = document.createElement("button");
+        showMoreBtn.className = "ghost";
+        showMoreBtn.style.marginTop = "0.6rem";
+        shelf.appendChild(showMoreBtn);
+
+        function updateShowMoreBtn() {
+          showMoreBtn.hidden = pool.length === 0;
+          showMoreBtn.textContent = `Show ${Math.min(pool.length, 8)} more`;
+        }
+
+        function makeCard(rec) {
+          const card = posterCard({
+            ...rec, scoreLabel: "",
+            onMarkViewed: () => {
+              // addToViewed() already ran inside posterCard's own click
+              // handler - here we just remove this one card, and pull a
+              // replacement from the buffer if one's left, so the shelf
+              // never needs a network round-trip or a full re-render.
+              card.remove();
+              if (pool.length) row.appendChild(makeCard(pool.shift()));
+              updateShowMoreBtn();
+            },
+          });
+          return card;
+        }
+
+        showMoreBtn.addEventListener("click", () => {
+          pool.splice(0, 8).forEach(rec => row.appendChild(makeCard(rec)));
+          updateShowMoreBtn();
+        });
+
+        if (!unviewed.length) {
+          row.appendChild(emptyState("🤷", "Nothing new here", "Looks like you've marked everything this algorithm picked as viewed already!"));
+          showMoreBtn.hidden = true;
+        } else {
+          unviewed.slice(0, 8).forEach(rec => row.appendChild(makeCard(rec)));
+          updateShowMoreBtn();
+        }
+
+        shelvesWrap.appendChild(shelf);
+      });
+    }
+
+    loadQuickPicks();
+    initMovieSearch({
+      inputEl: document.getElementById("movie-input"),
+      resultsEl: document.getElementById("movie-results"),
+      onSelect: selectMovie,
+    });
+
+    const saved = getSeedMovie();
+    if (saved) renderResultsArea(saved);
+  </script>
+</body>
+</html>

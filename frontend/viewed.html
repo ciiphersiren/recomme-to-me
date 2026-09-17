@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recomme To Me - Viewed List</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <nav class="top-nav" id="top-nav"></nav>
+
+  <main>
+    <div class="hero">
+      <h1>Everything you've seen 👁</h1>
+      <p>The full list, most recent first. Add a movie here directly if you
+        don't feel like waiting to stumble across it in your recommendations.</p>
+    </div>
+
+    <div class="card" style="max-width:480px; margin-left:auto; margin-right:auto; text-align:center;">
+      <span class="tape left" style="background:var(--leaf);"></span>
+      <h2>Add a movie</h2>
+      <div class="search-wrap">
+        <input type="text" id="movie-input" placeholder="Search for a movie to mark as seen..." style="width:100%;" autocomplete="off" />
+        <div class="search-results" id="movie-results" hidden></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 id="count-heading">Your viewed list</h2>
+      <div id="viewed-grid" class="grid"></div>
+    </div>
+
+    <p style="text-align:center;"><a href="profile.html">← Back to your profile</a></p>
+  </main>
+
+  <script src="js/common.js"></script>
+  <script>
+    renderNav("profile");
+
+    function renderViewedGrid() {
+      const grid = document.getElementById("viewed-grid");
+      const viewed = getViewedList();
+      document.getElementById("count-heading").textContent =
+        viewed.length ? `Your viewed list (${viewed.length})` : "Your viewed list";
+
+      grid.innerHTML = "";
+      if (!viewed.length) {
+        grid.appendChild(emptyState("🌱", "Nothing marked yet", "Search for a movie above, or mark a few as \"seen it\" from the Pick a Movie page."));
+        return;
+      }
+      viewed.forEach(movie => {
+        grid.appendChild(posterCard({ ...movie, scoreLabel: "", onRemoveViewed: renderViewedGrid }));
+      });
+    }
+
+    initMovieSearch({
+      inputEl: document.getElementById("movie-input"),
+      resultsEl: document.getElementById("movie-results"),
+      onSelect: (movie) => {
+        addToViewed(movie);
+        renderViewedGrid();
+      },
+    });
+
+    renderViewedGrid();
+  </script>
+</body>
+</html>

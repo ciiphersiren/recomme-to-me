@@ -1,0 +1,16 @@
+{
+  "algorithm": "popularity",
+  "display_name": "Popularity Baseline",
+  "k": 10,
+  "relevance_threshold": 4.0,
+  "n_test_users_evaluated": 591,
+  "rmse": 1.0028187172691094,
+  "mae": 0.7758066650143586,
+  "n_predictions_scored": 20164,
+  "precision_at_k": 0.03824027072758038,
+  "recall_at_k": 0.029182833132588907,
+  "coverage": 0.005029768014781359,
+  "diversity": 0.6594295003490803,
+  "novelty": 9.568022876739704,
+  "fit_time_seconds": 0.04
+}

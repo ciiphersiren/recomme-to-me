@@ -1,0 +1,16 @@
+{
+  "algorithm": "hybrid",
+  "display_name": "Hybrid (CF + Content-Based)",
+  "k": 10,
+  "relevance_threshold": 4.0,
+  "n_test_users_evaluated": 591,
+  "rmse": 0.9883013928008778,
+  "mae": 0.7437238966297623,
+  "n_predictions_scored": 20164,
+  "precision_at_k": 0.01353637901861252,
+  "recall_at_k": 0.010833470201927107,
+  "coverage": 0.17717101211250258,
+  "diversity": 0.3366675793418626,
+  "novelty": 12.934320823589728,
+  "fit_time_seconds": 0.88
+}

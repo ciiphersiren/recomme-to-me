@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recomme To Me - Profile</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <nav class="top-nav" id="top-nav"></nav>
+
+  <main>
+    <div class="hero">
+      <h1 id="greeting">Your corner of the lot 👤</h1>
+    </div>
+
+    <div class="card" id="name-card" style="max-width:480px; margin-left:auto; margin-right:auto; text-align:center;">
+      <span class="tape left" style="background:var(--sky);"></span>
+      <h2>What should we call you?</h2>
+      <div class="pill-select" style="justify-content:center;">
+        <input type="text" id="name-input" placeholder="Type a cute name..." maxlength="30" style="width:220px;" />
+        <button id="save-name-btn">Save</button>
+      </div>
+      <p style="color:var(--ink-soft); font-weight:700; font-size:0.8rem; margin-bottom:0;">
+        (a profile picture is coming later - for now you just get vibes)
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="shelf-header" style="margin-bottom:0.9rem;">
+        <h2 style="margin:0;">Your viewed list 👁</h2>
+        <a href="viewed.html" id="see-all-viewed-link" hidden>See all →</a>
+      </div>
+      <p style="color:var(--ink-soft); font-weight:700; margin-top:-0.5rem;">
+        Mark a movie "seen it" anywhere in the app and it lands here - it also
+        stops showing up in your recommendations, and feeds the "recommended
+        for you" shelves below. Showing your 5 most recent.
+      </p>
+      <div id="viewed-grid" class="grid"></div>
+    </div>
+
+    <div id="for-you-area"></div>
+  </main>
+
+  <button id="edit-name-btn" class="corner-edit-name" hidden>✏️ Edit name</button>
+
+  <button id="note-toggle" class="sticky-note-tab" title="Privacy note">📌</button>
+  <div id="note-popup" class="sticky-note-popup" hidden>
+    <button id="note-close" class="sticky-note-close">✕</button>
+    <p style="margin:0;">No account, no email - just a name you pick and a
+      list that lives in this browser. Clear your browser data and it's
+      gone, so don't treasure it too much.</p>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script>
+    renderNav("profile");
+
+    function showNameCard(prefill) {
+      document.getElementById("name-card").hidden = false;
+      document.getElementById("edit-name-btn").hidden = true;
+      document.getElementById("name-input").value = prefill ? getProfileName() : "";
+    }
+
+    function hideNameCard() {
+      document.getElementById("name-card").hidden = true;
+      document.getElementById("edit-name-btn").hidden = false;
+    }
+
+    document.getElementById("save-name-btn").addEventListener("click", () => {
+      const name = document.getElementById("name-input").value.trim();
+      setProfileName(name);
+      renderGreeting();
+      renderNav("profile"); // refresh the corner chip's name too, not just the greeting
+      if (name) hideNameCard();
+    });
+    document.getElementById("edit-name-btn").addEventListener("click", () => showNameCard(true));
+
+    function renderGreeting() {
+      const name = getProfileName();
+      document.getElementById("greeting").textContent = name ? `Hey, ${name} 👤` : "Your corner of the lot 👤";
+    }
+
+    function initNameSection() {
+      const name = getProfileName();
+      if (name) hideNameCard(); else showNameCard(false);
+    }
+
+    const RECENT_VIEWED_COUNT = 5;
+
+    function renderViewedGrid() {
+      const grid = document.getElementById("viewed-grid");
+      const link = document.getElementById("see-all-viewed-link");
+      grid.innerHTML = "";
+      const viewed = getViewedList();
+
+      link.hidden = viewed.length <= RECENT_VIEWED_COUNT;
+      if (!link.hidden) link.textContent = `See all ${viewed.length} →`;
+
+      if (!viewed.length) {
+        grid.appendChild(emptyState("🌱", "Nothing marked yet", "Go mark a few movies as \"seen it\" on the Pick a Movie page, or add one on the full viewed list page."));
+        return;
+      }
+      viewed.slice(0, RECENT_VIEWED_COUNT).forEach(movie => {
+        grid.appendChild(posterCard({ ...movie, scoreLabel: "", onRemoveViewed: () => { renderViewedGrid(); loadForYou(); } }));
+      });
+    }
+
+    async function loadForYou() {
+      const area = document.getElementById("for-you-area");
+      const viewed = getViewedList();
+
+      if (!viewed.length) {
+        area.innerHTML = "";
+        return;
+      }
+
+      area.innerHTML = "";
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `<h2>Recommended for you ✨</h2><p style="color:var(--ink-soft); font-weight:700; margin-top:-0.5rem;">Built from everything in your viewed list, not just one movie.</p>`;
+      const shelvesWrap = document.createElement("div");
+      shelvesWrap.appendChild(loadingBlock("Blending your whole viewed list..."));
+      card.appendChild(shelvesWrap);
+      area.appendChild(card);
+
+      const ids = viewed.map(m => m.movieId).join(",");
+      // ask for extra so marking one "seen it" can pull a replacement
+      // straight from what's already fetched, instead of hitting the API
+      // and rebuilding the whole shelf again
+      const data = await apiGet(`/for-you?movie_ids=${ids}&n=16`);
+      const algorithms = await apiGet("/algorithms");
+
+      shelvesWrap.innerHTML = "";
+      algorithms.forEach(algo => {
+        const entry = data.algorithms[algo.name];
+        if (!entry) return;
+
+        const shelf = document.createElement("div");
+        shelf.className = "shelf";
+        shelf.innerHTML = `<div class="shelf-header"><h3>${algo.display_name}</h3></div>`;
+
+        const row = document.createElement("div");
+        row.className = "shelf-row";
+        shelf.appendChild(row);
+
+        const pool = entry.recommendations.slice(8);
+
+        function makeCard(rec) {
+          const cardEl = posterCard({
+            ...rec, scoreLabel: "",
+            onMarkViewed: () => {
+              cardEl.remove();
+              if (pool.length) row.appendChild(makeCard(pool.shift()));
+              renderViewedGrid(); // cheap, local-only - keeps the recent-5 list in sync
+            },
+          });
+          return cardEl;
+        }
+
+        if (!entry.recommendations.length) {
+          row.appendChild(emptyState("🤷", "Nothing here yet", ""));
+        } else {
+          entry.recommendations.slice(0, 8).forEach(rec => row.appendChild(makeCard(rec)));
+        }
+        shelvesWrap.appendChild(shelf);
+      });
+    }
+
+    document.getElementById("note-toggle").addEventListener("click", () => {
+      document.getElementById("note-popup").hidden = false;
+    });
+    document.getElementById("note-close").addEventListener("click", () => {
+      document.getElementById("note-popup").hidden = true;
+    });
+
+    initNameSection();
+    renderGreeting();
+    renderViewedGrid();
+    loadForYou();
+  </script>
+</body>
+</html>

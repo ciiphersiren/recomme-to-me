@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recomme To Me - How It Works</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <nav class="top-nav" id="top-nav"></nav>
+
+  <main>
+    <div class="hero">
+      <h1>How each brain thinks 💡</h1>
+      <p>Plain-language notes on what each algorithm actually does when you
+        type in a movie, and where it tends to win or lose.</p>
+    </div>
+
+    <div class="card">
+      <div class="how-it-works-item">
+        <h3>🏆 Popularity Baseline</h3>
+        <p>Has no real notion of "similar" - it doesn't look at your movie's genre or
+          plot at all. Its version of "more like this" is just: the most broadly loved
+          movies that happen to share a genre with it. It wins when there's nothing else
+          to go on (a brand-new movie with zero data) and loses because it barely
+          reacts to what you actually typed in - swap "Toy Story" for "Se7en" and its
+          list barely changes in spirit.</p>
+      </div>
+      <div class="how-it-works-item">
+        <h3>🎞️ Item-Based Collaborative Filtering</h3>
+        <p>Finds movies that tend to get rated similarly by the same people, then
+          surfaces the ones most tied to your movie by that pattern. It wins at "people
+          who liked this also loved that" picks that have nothing to do with matching
+          genre tags - sometimes a genuinely surprising connection. It loses on
+          brand-new or rarely-rated movies (no co-rating pattern yet to compare).</p>
+      </div>
+      <div class="how-it-works-item">
+        <h3>🏷️ Content-Based Filtering</h3>
+        <p>Reads your movie's genres and everyone's tags for it, turns that into a
+          fingerprint, and finds other movies with a matching fingerprint. It wins on
+          brand-new movies (genre tags exist the moment a movie is added, no ratings
+          needed) and can explain itself in plain terms ("also Animation, also Comedy").
+          It loses at surprising anyone - it only ever finds more of the same.</p>
+      </div>
+      <div class="how-it-works-item">
+        <h3>🧮 Matrix Factorization (hand-built SGD)</h3>
+        <p>Learned a short list of hidden "taste factors" for every movie by gradient
+          descent - nobody labels what a factor means, the model just discovered
+          patterns that best explain who rated what. "More like this" here means
+          nearest neighbors in that hidden space, which can turn up connections a human
+          wouldn't describe as similar at all (two movies loved by the same *kind* of
+          person, for reasons no genre tag captures). It needed care with its learning
+          rate during training - too high and training diverges instead of improving.</p>
+      </div>
+      <div class="how-it-works-item">
+        <h3>🌈 Hybrid (CF + Content-Based)</h3>
+        <p>Blends the collaborative-filtering similarity and the content-based
+          similarity for every candidate movie, with a tunable dial (alpha) deciding how
+          much weight each gets. It wins by covering for each half's blind spot -
+          content-based fills in where CF has no co-rating data, and vice versa. It
+          loses in that it inherits some of each half's weaknesses too, and the "right"
+          blend weight is a genuine judgment call, not a fixed answer (see the alpha
+          sweep experiment in the guide).</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Curious about the research side?</h2>
+      <p style="color:var(--ink-soft); font-weight:700;">Everything above is scored for real on
+        <a href="compare.html">the Comparison Dashboard</a> using held-out MovieLens ratings, and you
+        can poke at an actual dataset viewer's history and per-algorithm picks on
+        <a href="research.html">Research Mode</a>.</p>
+    </div>
+
+    <div class="card">
+      <h2>Coming to the lot next 🚧</h2>
+      <p style="color:var(--ink-soft); font-weight:700;">Tier 2 (association rules, demographic filtering,
+        knowledge-based filtering, graph-based PageRank) and Tier 3 (bandit re-ranking, session-based
+        Markov chains) are built and evaluated in that order - each explained here the moment it's wired in.</p>
+    </div>
+  </main>
+
+  <script src="js/common.js"></script>
+  <script>renderNav("how");</script>
+</body>
+</html>

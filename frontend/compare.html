@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recomme To Me - Comparison Dashboard</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <nav class="top-nav" id="top-nav"></nav>
+
+  <main>
+    <div class="hero">
+      <h1>The scoreboard 📊</h1>
+      <p>Every algorithm, side by side, scored on the same held-out
+        MovieLens data. No single number wins - that's the whole story.</p>
+    </div>
+
+    <div class="two-col">
+      <div class="card chart-card">
+        <h2>Accuracy: RMSE &amp; MAE</h2>
+        <p style="color:var(--ink-soft); margin-top:-0.5rem; font-weight:700;">Lower is better - how close predicted star ratings landed to real ones.</p>
+        <canvas id="chart-accuracy"></canvas>
+      </div>
+      <div class="card chart-card">
+        <h2>Ranking: Precision@10 &amp; Recall@10</h2>
+        <p style="color:var(--ink-soft); margin-top:-0.5rem; font-weight:700;">Higher is better - how many top-10 picks were actually liked.</p>
+        <canvas id="chart-ranking"></canvas>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="card chart-card">
+        <h2>Catalog Coverage</h2>
+        <p style="color:var(--ink-soft); margin-top:-0.5rem; font-weight:700;">How much of the whole catalog ever gets recommended to someone.</p>
+        <canvas id="chart-coverage"></canvas>
+      </div>
+      <div class="card chart-card">
+        <h2>Diversity</h2>
+        <p style="color:var(--ink-soft); margin-top:-0.5rem; font-weight:700;">How genre-varied a single top-10 list is.</p>
+        <canvas id="chart-diversity"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Side-by-side picks for one movie 🍿</h2>
+      <div class="search-wrap" style="max-width:420px; margin-bottom:1.2rem;">
+        <input type="text" id="movie-input" placeholder="Change the movie..." style="width:100%;" autocomplete="off" />
+        <div class="search-results" id="movie-results" hidden></div>
+      </div>
+      <div id="compare-table-wrap"></div>
+    </div>
+  </main>
+
+  <script src="js/common.js"></script>
+  <script>
+    renderNav("compare");
+
+    function makeChart(canvasId, labels, datasets) {
+      new Chart(document.getElementById(canvasId), {
+        type: "bar",
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          plugins: { legend: { labels: { font: { family: "Nunito" } } } },
+          scales: { y: { beginAtZero: true } },
+        },
+      });
+    }
+
+    async function loadCharts() {
+      const results = await apiGet("/evaluation");
+      const labels = results.map(r => r.display_name);
+      const colors = results.map(r => algoColor(r.algorithm));
+
+      makeChart("chart-accuracy", labels, [
+        { label: "RMSE", data: results.map(r => r.rmse), backgroundColor: "#ff4d9d" },
+        { label: "MAE", data: results.map(r => r.mae), backgroundColor: "#4fb0ff" },
+      ]);
+      makeChart("chart-ranking", labels, [
+        { label: "Precision@10", data: results.map(r => r.precision_at_k), backgroundColor: "#7bc043" },
+        { label: "Recall@10", data: results.map(r => r.recall_at_k), backgroundColor: "#ffc93c" },
+      ]);
+      makeChart("chart-coverage", labels, [{ label: "Coverage", data: results.map(r => r.coverage), backgroundColor: colors }]);
+      makeChart("chart-diversity", labels, [{ label: "Diversity", data: results.map(r => r.diversity), backgroundColor: colors }]);
+    }
+
+    async function loadCompareTable(movie) {
+      const wrap = document.getElementById("compare-table-wrap");
+      wrap.innerHTML = "";
+      wrap.appendChild(loadingBlock("Asking every algorithm at once..."));
+
+      const data = await apiGet(`/similar-all/${movie.movieId}?n=5`);
+      const algoNames = Object.keys(data.algorithms);
+
+      const table = document.createElement("table");
+      table.className = "compare-table";
+      const head = `<tr>${algoNames.map(name => `<th>${data.algorithms[name].display_name}</th>`).join("")}</tr>`;
+
+      const maxRows = Math.max(...algoNames.map(n => data.algorithms[n].recommendations.length), 0);
+      let bodyRows = "";
+      for (let i = 0; i < maxRows; i++) {
+        bodyRows += "<tr>" + algoNames.map(name => {
+          const rec = data.algorithms[name].recommendations[i];
+          return `<td>${rec ? rec.title : "-"}</td>`;
+        }).join("") + "</tr>";
+      }
+      table.innerHTML = head + bodyRows;
+      wrap.innerHTML = "";
+      wrap.appendChild(table);
+    }
+
+    const seedMovie = getSeedMovie() || { movieId: 1, title: "Toy Story (1995)" };
+    initMovieSearch({
+      inputEl: document.getElementById("movie-input"),
+      resultsEl: document.getElementById("movie-results"),
+      onSelect: (movie) => { saveSeedMovie(movie); loadCompareTable(movie); },
+    });
+
+    loadCharts();
+    loadCompareTable(seedMovie);
+  </script>
+</body>
+</html>

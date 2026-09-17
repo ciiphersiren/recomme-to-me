@@ -1,0 +1,16 @@
+{
+  "algorithm": "matrix_factorization",
+  "display_name": "Matrix Factorization (SGD)",
+  "k": 10,
+  "relevance_threshold": 4.0,
+  "n_test_users_evaluated": 591,
+  "rmse": 0.8993752899011831,
+  "mae": 0.6906855729047846,
+  "n_predictions_scored": 20164,
+  "precision_at_k": 0.024196277495769882,
+  "recall_at_k": 0.016935317181489436,
+  "coverage": 0.02843358653253952,
+  "diversity": 0.7018900150575008,
+  "novelty": 10.876422213720673,
+  "fit_time_seconds": 23.8
+}

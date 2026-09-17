@@ -1,0 +1,589 @@
+/* Recomme To Me - a scrapbook/zine look, not a SaaS dashboard: warm paper
+   texture, thick ink outlines, hard offset shadows (no blur, no gradients),
+   a little rotation on things like they're taped to a corkboard. Charts
+   and tables stay readable, just skinned in the same voice. */
+
+@import url('https://fonts.googleapis.com/css2?family=Shantell+Sans:wght@400;600;700;800&family=Nunito:wght@400;600;700;800&display=swap');
+
+:root {
+  --paper: #fbf1de;
+  --paper-dot: rgba(43, 42, 40, 0.10);
+  --panel: #fffaf0;
+  --ink: #2b2a28;
+  --ink-soft: #6b6255;
+  --coral: #ff6b5e;
+  --mustard: #ffc93c;
+  --teal: #2ec4b6;
+  --pink: #ff4d9d;
+  --grape: #8c6bff;
+  --sky: #4fb0ff;
+  --leaf: #7bc043;
+  --radius: 14px;
+  --hard-shadow: 5px 5px 0 var(--ink);
+  --hard-shadow-sm: 3px 3px 0 var(--ink);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'Nunito', system-ui, sans-serif;
+  color: var(--ink);
+  min-height: 100vh;
+  padding-bottom: 3rem;
+  background-color: var(--paper);
+  background-image: radial-gradient(var(--paper-dot) 1.6px, transparent 1.6px);
+  background-size: 24px 24px;
+}
+
+h1, h2, h3, .brand, button {
+  font-family: 'Shantell Sans', 'Nunito', cursive;
+}
+
+a { color: var(--grape); }
+
+/* ---------- nav ---------- */
+
+.top-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1rem 2rem;
+  background: var(--panel);
+  border-bottom: 4px solid var(--ink);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.brand .brand-mascot { display: inline-block; width: 40px; height: 40px; }
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.nav-links {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.nav-links a {
+  padding: 0.45rem 1rem;
+  border-radius: 999px;
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--ink-soft);
+  border: 2px solid transparent;
+  transition: transform 0.08s ease;
+}
+
+.nav-links a:hover {
+  border-color: var(--ink);
+  transform: translateY(-2px);
+}
+
+.nav-links a.active {
+  background: var(--mustard);
+  color: var(--ink);
+  border-color: var(--ink);
+  box-shadow: var(--hard-shadow-sm);
+}
+
+/* the account/profile chip, pinned in its own corner separate from the
+   nav-links row - like the avatar button most sites put top-right */
+.corner-profile {
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 0.9rem;
+  text-decoration: none;
+  color: var(--ink);
+  background: var(--panel);
+  border: 2px solid var(--ink);
+  box-shadow: var(--hard-shadow-sm);
+  transition: transform 0.08s ease;
+}
+.corner-profile:hover { transform: translateY(-2px); }
+.corner-profile.active { background: var(--pink); color: #fff; }
+
+main {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 2.2rem 1.5rem;
+}
+
+/* ---------- hero ---------- */
+
+.hero {
+  text-align: center;
+  margin-bottom: 2.2rem;
+  position: relative;
+}
+
+.hero .hero-mascot { width: 84px; height: 84px; margin-bottom: 0.4rem; }
+
+.hero h1 {
+  font-size: 2.6rem;
+  margin: 0.2rem 0 0.5rem;
+  color: var(--ink);
+  transform: rotate(-1deg);
+  display: inline-block;
+}
+
+.hero p {
+  color: var(--ink-soft);
+  font-size: 1.08rem;
+  max-width: 560px;
+  margin: 0 auto;
+  font-weight: 600;
+}
+
+/* ---------- cards / panels ---------- */
+
+.card {
+  background: var(--panel);
+  border-radius: var(--radius);
+  border: 3px solid var(--ink);
+  box-shadow: var(--hard-shadow);
+  padding: 1.6rem;
+  margin-bottom: 1.8rem;
+  position: relative;
+}
+
+.card h2 {
+  margin-top: 0;
+  font-size: 1.35rem;
+}
+
+.tape {
+  position: absolute;
+  top: -14px;
+  transform: rotate(-4deg);
+  width: 64px;
+  height: 22px;
+  opacity: 0.9;
+  border: 2px solid var(--ink);
+  background: var(--mustard);
+}
+.tape.left { left: 28px; }
+.tape.right { right: 28px; transform: rotate(5deg); background: var(--pink) !important; }
+
+/* ---------- form controls ---------- */
+
+.pill-select {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+select, button, input {
+  font-size: 1rem;
+}
+
+select, input[type="text"] {
+  padding: 0.6rem 1rem;
+  border-radius: 12px;
+  border: 3px solid var(--ink);
+  background: var(--panel);
+  color: var(--ink);
+  font-weight: 700;
+  font-family: 'Nunito', sans-serif;
+}
+
+select { cursor: pointer; }
+
+input[type="text"]:focus, select:focus {
+  outline: none;
+  box-shadow: var(--hard-shadow-sm);
+}
+
+button {
+  padding: 0.6rem 1.3rem;
+  border-radius: 12px;
+  border: 3px solid var(--ink);
+  background: var(--mustard);
+  color: var(--ink);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--hard-shadow-sm);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+button:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+button:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
+
+button.secondary { background: var(--teal); }
+button.ghost { background: var(--panel); }
+
+.badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: var(--mustard);
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 0.75rem;
+  border: 2px solid var(--ink);
+}
+
+/* ---------- movie search / quick picks ---------- */
+
+.search-wrap { position: relative; max-width: 480px; margin: 0 auto; }
+
+.search-results {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  background: var(--panel);
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: var(--hard-shadow);
+  max-height: 320px;
+  overflow-y: auto;
+  z-index: 20;
+  text-align: left;
+}
+
+.search-results .result-row {
+  padding: 0.6rem 0.9rem;
+  cursor: pointer;
+  font-weight: 700;
+  border-bottom: 2px dashed rgba(43,42,40,0.15);
+}
+.search-results .result-row:last-child { border-bottom: none; }
+.search-results .result-row:hover { background: var(--mustard); }
+.search-results .result-row .meta { display: block; font-weight: 600; font-size: 0.8rem; color: var(--ink-soft); }
+
+.quick-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+.quick-pick-chip {
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: var(--sky);
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.quick-pick-chip:nth-child(2n) { background: var(--leaf); }
+.quick-pick-chip:nth-child(3n) { background: var(--pink); color: #fff; }
+.quick-pick-chip:hover { transform: translateY(-2px); }
+
+.seed-movie-banner {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.seed-movie-banner .seed-thumb {
+  width: 56px; height: 56px; border-radius: 10px; border: 3px solid var(--ink);
+  display: flex; align-items: center; justify-content: center; font-size: 1.6rem;
+  flex-shrink: 0;
+}
+
+/* ---------- poster / movie cards ---------- */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 1.3rem;
+}
+
+.poster {
+  background: var(--panel);
+  border-radius: 10px;
+  border: 3px solid var(--ink);
+  box-shadow: var(--hard-shadow-sm);
+  padding: 8px 8px 10px;
+  transition: transform 0.1s ease;
+}
+.poster:nth-child(3n+1) { transform: rotate(-2deg); }
+.poster:nth-child(3n+2) { transform: rotate(1deg); }
+.poster:nth-child(3n) { transform: rotate(-1deg); }
+.poster:hover { transform: rotate(0deg) translateY(-3px); }
+
+.poster .poster-art {
+  aspect-ratio: 3 / 4;
+  border-radius: 6px;
+  border: 2px solid var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.4rem;
+  margin-bottom: 0.5rem;
+}
+
+.poster .poster-title {
+  font-family: 'Shantell Sans', sans-serif;
+  font-weight: 700;
+  font-size: 0.92rem;
+  line-height: 1.2;
+}
+
+.poster .poster-meta {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  margin-top: 0.2rem;
+}
+
+.poster .poster-score {
+  display: inline-block;
+  margin-top: 0.35rem;
+  background: var(--mustard);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.poster .poster-action {
+  display: block;
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.3rem 0.4rem;
+  font-size: 0.72rem;
+  box-shadow: none;
+}
+.poster .poster-action:hover { transform: none; box-shadow: 2px 2px 0 var(--ink); }
+
+/* ---------- algorithm shelves (home page) ---------- */
+
+.shelf {
+  margin-bottom: 2rem;
+}
+
+.shelf-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+}
+
+.shelf-header h3 {
+  margin: 0;
+  font-size: 1.2rem;
+  background: var(--sky);
+  display: inline-block;
+  padding: 0.15rem 0.7rem;
+  border-radius: 8px;
+  border: 2px solid var(--ink);
+  transform: rotate(-1deg);
+}
+
+.shelf-header a { font-weight: 800; font-size: 0.85rem; }
+
+.shelf-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  overflow-x: auto;
+  padding-bottom: 0.6rem;
+}
+/* fixed width, not just min-width: with flex-shrink:0 and no explicit
+   width, flex-basis:auto sizes each card to its *max-content* width -
+   i.e. wide enough that its title never wraps - which let one long title
+   balloon a card to 600px+ and then, since align-items:stretch (or even
+   flex-start with aspect-ratio scaling the art off that width), drag the
+   whole row's height along with it. A fixed width forces titles to wrap
+   normally instead of pushing the card wider. */
+.shelf-row .poster { width: 150px; min-width: 150px; flex-shrink: 0; }
+
+/* ---------- misc ---------- */
+
+.rating-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.55rem 0.2rem;
+  border-bottom: 2px dashed rgba(43,42,40,0.2);
+  gap: 0.8rem;
+}
+.rating-row:last-child { border-bottom: none; }
+
+.stars { color: var(--coral); font-weight: 800; white-space: nowrap; }
+
+.genre-chip {
+  display: inline-block;
+  background: var(--sky);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 0.2rem 0.7rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  margin: 0.15rem;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 2.5rem 1rem;
+  color: var(--ink-soft);
+  font-weight: 700;
+}
+.empty-state .big-emoji { font-size: 2.6rem; display: block; margin-bottom: 0.6rem; }
+
+.loading {
+  text-align: center;
+  padding: 2rem;
+  color: var(--ink-soft);
+  font-weight: 700;
+}
+.loading::before {
+  content: "🎬";
+  display: block;
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+  animation: wobble 1s infinite ease-in-out;
+}
+@keyframes wobble {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(8deg); }
+}
+
+table.compare-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 0.5rem;
+}
+table.compare-table th {
+  text-align: left;
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 0 0.8rem;
+}
+table.compare-table td {
+  background: var(--panel);
+  border: 2px solid var(--ink);
+  padding: 0.65rem 0.8rem;
+  font-weight: 700;
+}
+table.compare-table tr td:first-child { border-radius: 10px 0 0 10px; border-right: none; }
+table.compare-table tr td:last-child { border-radius: 0 10px 10px 0; border-left: none; }
+table.compare-table tr td:not(:first-child):not(:last-child) { border-left: none; border-right: none; }
+
+.chart-card canvas { max-height: 320px; }
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.4rem;
+}
+
+@media (max-width: 720px) {
+  .two-col { grid-template-columns: 1fr; }
+  .top-nav { padding: 1rem; }
+  main { padding: 1.5rem 1rem; }
+  .hero h1 { font-size: 2rem; }
+}
+
+.how-it-works-item {
+  margin-bottom: 1.4rem;
+  padding-bottom: 1.4rem;
+  border-bottom: 3px dashed rgba(43,42,40,0.25);
+}
+.how-it-works-item:last-child { border-bottom: none; }
+
+.how-it-works-item h3 {
+  margin-bottom: 0.3rem;
+  color: var(--grape);
+}
+
+.section-note {
+  text-align: center;
+  color: var(--ink-soft);
+  font-weight: 700;
+  margin: -0.8rem auto 1.8rem;
+  max-width: 620px;
+}
+
+/* ---------- profile page: corner widgets ---------- */
+
+.corner-edit-name {
+  position: fixed;
+  top: 84px;
+  right: 20px;
+  z-index: 30;
+  font-size: 0.8rem;
+  padding: 0.4rem 0.9rem;
+}
+
+.sticky-note-tab {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 30;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  font-size: 1.4rem;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sticky-note-popup {
+  position: fixed;
+  bottom: 88px;
+  right: 24px;
+  z-index: 30;
+  width: 230px;
+  background: var(--mustard);
+  border: 3px solid var(--ink);
+  box-shadow: var(--hard-shadow);
+  border-radius: 8px;
+  padding: 1rem;
+  transform: rotate(-2deg);
+  font-family: 'Shantell Sans', sans-serif;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.sticky-note-close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  font-size: 0.7rem;
+  border-radius: 50%;
+  box-shadow: none;
+}
+
+@media (max-width: 720px) {
+  .corner-edit-name { top: auto; bottom: 88px; right: 20px; }
+  .sticky-note-popup { right: 12px; width: 200px; }
+  .sticky-note-tab { right: 12px; }
+}

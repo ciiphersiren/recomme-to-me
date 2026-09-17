@@ -1,0 +1,16 @@
+{
+  "algorithm": "item_cf",
+  "display_name": "Item-Based Collaborative Filtering",
+  "k": 10,
+  "relevance_threshold": 4.0,
+  "n_test_users_evaluated": 591,
+  "rmse": 0.9883013928008778,
+  "mae": 0.7437238966297623,
+  "n_predictions_scored": 20164,
+  "precision_at_k": 0.012690355329949238,
+  "recall_at_k": 0.014628058851067705,
+  "coverage": 0.13262163826729625,
+  "diversity": 0.6892849044549687,
+  "novelty": 11.799634926679662,
+  "fit_time_seconds": 0.57
+}
