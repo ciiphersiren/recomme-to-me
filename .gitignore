@@ -5,3 +5,4 @@ __pycache__/
 .pytest_cache/
 data/processed/models/*.pkl
 .DS_Store
+docs/GUIDE.md

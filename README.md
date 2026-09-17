@@ -1,29 +1,49 @@
-# Recomme To Me 🎬
+# Recomme To Me
 
-Type in a movie you love, and watch five completely different
-recommendation algorithms argue about what's like it. Comparing how the
-algorithms think is the whole point — same data, same evaluation harness,
-same interface, wildly different outputs. Skinned as a colorful,
-hand-drawn-feeling scrapbook instead of a corporate dashboard.
+```
+   .-""""""-.
+  /  o    o  \      "what's like THIS one?"
+ |     ..     |
+  \  '----'  /
+   '-.____.-'
+```
 
-Built on MovieLens `ml-latest-small`. Tier 1 (popularity baseline,
-item-based collaborative filtering, content-based filtering (TF-IDF),
-hand-rolled SGD matrix factorization, and a tunable CF/content hybrid) is
-complete and evaluated. A secondary "Research Mode" page lets you browse
-a real MovieLens viewer's history and per-algorithm picks instead — that's
-what the Comparison Dashboard's accuracy numbers are measured against.
-See **[docs/GUIDE.md](docs/GUIDE.md)** for the full writeup — what every
-file does, the concepts and math behind each algorithm, the evaluation
-methodology, how the project was actually built, and the real bugs and
-tradeoffs hit along the way.
+Type in a movie you like. Five different recommendation algorithms each
+take a swing at "what's similar to this?", using the same MovieLens data
+and the same evaluation rules, so what you see on screen is genuinely
+different approaches to the same problem, not just different labels on
+the same output.
 
-## Quickstart
+Skinned like a scrapbook - warm paper background, thick ink outlines,
+hard offset shadows, a hand-drawn mascot - on purpose, instead of the
+usual pastel rounded-card dashboard look.
+
+## What's in here
+
+Built on MovieLens `ml-latest-small`. Tier 1 is done:
+
+- Popularity baseline (Bayesian-weighted rating)
+- Item-based collaborative filtering (adjusted cosine similarity)
+- Content-based filtering (TF-IDF over genres + tags)
+- Matrix factorization (hand-rolled SGD, no library)
+- A tunable hybrid blend of the CF and content-based models
+
+There's also a Research Mode page for browsing an existing MovieLens
+user's rating history and seeing each algorithm's picks for them - this
+is what the Comparison Dashboard's accuracy numbers are actually
+measured against.
+
+## Running it
 
 ```bash
 python -m venv venv
 source venv/Scripts/activate      # or venv\Scripts\activate.bat on Windows cmd.exe
 pip install -r requirements.txt
 
-python train_models.py            # trains + evaluates every algorithm (~1 min)
+python train_models.py            # trains + evaluates every algorithm, ~1 min
 python api/app.py                 # http://localhost:5000
 ```
+
+Re-run `train_models.py` after touching any algorithm's code or the
+dataset - the API only reads the pickled results, it never retrains
+itself.
